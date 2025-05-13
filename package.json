@@ -38,7 +38,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-notion-x": "^6.16.0",
-    "sharp": "^0.30.5",
+    "sharp": "^0.34.1",
     "use-ackee": "^3.0.0"
   },
   "devDependencies": {

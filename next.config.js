@@ -6,6 +6,7 @@ module.exports = {
   },
   transpilePackages: ['dayjs'],
   images: {
+    unoptimized: true,
     domains: ['api.craft.do', 'www.notion.so', 'images.unsplash.com', 's3.us-west-2.amazonaws.com']
   },
   async headers() {
