@@ -16,9 +16,9 @@ export async function getStaticProps() {
     blockMap = await getPostBlocks(hero.id)
   } catch (err) {
     console.error(err)
-    // return { props: { post: null, blockMap: null } }
   }
 
+  // 获取每篇文章的 blockMap
   const postsToShow = posts.slice(0, BLOG.postsPerPage)
   const totalPosts = posts.length
   const showNext = totalPosts > BLOG.postsPerPage

@@ -1,7 +1,7 @@
 import Container from '@/components/Container'
 import BlogPost from '@/components/BlogPost'
 import Pagination from '@/components/Pagination'
-import { getAllPosts } from '@/lib/notion'
+import { getAllPosts, getPostBlocks } from '@/lib/notion'
 import BLOG from '@/blog.config'
 
 const Page = ({ postsToShow, page, showNext }) => {
@@ -17,10 +17,26 @@ const Page = ({ postsToShow, page, showNext }) => {
 export async function getStaticProps(context) {
   const { page } = context.params // Get Current Page No.
   const posts = await getAllPosts({ onlyPost: true })
-  const postsToShow = posts.slice(
+  
+  // 获取当前页的文章的 blockMap
+  const postsWithBlocks = await Promise.all(
+    posts
+      .slice(
     BLOG.postsPerPage * (page - 1),
     BLOG.postsPerPage * page
   )
+      .map(async (post) => {
+        try {
+          const postBlockMap = await getPostBlocks(post.id)
+          return { ...post, blockMap: postBlockMap }
+        } catch (err) {
+          console.error(`Error fetching blocks for post ${post.id}:`, err)
+          return post
+        }
+      })
+  )
+
+  const postsToShow = postsWithBlocks
   const totalPosts = posts.length
   const showNext = page * BLOG.postsPerPage < totalPosts
   return {

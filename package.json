@@ -22,6 +22,7 @@
     "prepare": "husky install"
   },
   "dependencies": {
+    "@notionhq/client": "^3.0.1",
     "dayjs": "^1.11.7",
     "feed": "^4.2.2",
     "framer-motion": "6.4.3",
@@ -29,15 +30,16 @@
     "next": "^13.2.4",
     "next-themes": "^0.1.1",
     "notion-client": "^6.16.0",
-    "notion-utils": "^6.16.0",
+    "notion-utils": "^7.3.0",
     "nprogress": "^0.2.0",
     "p-map": "^5.5.0",
     "p-memoize": "^6.0.1",
     "preact": "^10.5.15",
     "prism-theme-vars": "^0.2.2",
+    "prismjs": "^1.30.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-notion-x": "^6.16.0",
+    "react-notion-x": "^7.3.0",
     "sharp": "^0.34.1",
     "use-ackee": "^3.0.0"
   },

@@ -2,6 +2,8 @@ import BLOG from '@/blog.config'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
+import { useState } from 'react'
+import TableOfContents from './Post/TableOfContents'
 
 import FormattedDate from '@/components/Common/FormattedDate'
 
@@ -15,9 +17,13 @@ const BlogPost = ({ post }) => {
         >
           <Image
             fill
+            unoptimized
             alt={`${post.title}`}
             src={post?.page_cover}
             className='w-full h-full object-cover object-center absolute inset-0 group-hover:scale-110 transition duration-200'
+            fetchpriority="high"
+            loading="eager"
+            suppressHydrationWarning
           />
           <div className='hidden md:block md-cover absolute inset-0'></div>
           <div className='md:hidden sm-cover absolute inset-0'></div>
@@ -29,7 +35,6 @@ const BlogPost = ({ post }) => {
               </span>
             </header>
             <p className='font-light hidden md:block leading-8 text-gray-700 dark:text-gray-400'>{post.summary}</p>
-            {/* w-4/5  */}
           </div>
         </article>
       </Link>

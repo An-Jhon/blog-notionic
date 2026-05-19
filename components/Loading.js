@@ -22,11 +22,12 @@ export default function Loading({ notionSlug }) {
       <div className='max-w-screen-2xl px-4 md:px-8 mx-auto'>
         <div className='flex flex-col items-center'>
           <div className='inline-flex items-center gap-2.5 mb-8'>
-		<Image
+            <Image
               src='/favicon1.png'
               alt='Logo'
               width={50}
               height={50}
+              fetchpriority="low"
             />
           </div>
 
@@ -39,8 +40,8 @@ export default function Loading({ notionSlug }) {
           </p>
           {showNotion &&
             <Link
+              href={`https://${BLOG.notionDomain}/${notionSlug}`}
               passHref
-              href={`https://${BLOG.notionDomain}/${notionSlug}`} scroll={false}
               className='text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300 transition duration-100'
             >
               <ExternalLinkIcon className='inline-block mb-1 h-5 w-5' />
@@ -52,5 +53,3 @@ export default function Loading({ notionSlug }) {
     </div>
   )
 }
-
-// export default Loading

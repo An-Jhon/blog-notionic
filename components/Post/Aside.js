@@ -4,76 +4,67 @@ import Link from 'next/link'
 
 import TableOfContents from '@/components/Post/TableOfContents'
 import WechatPay from '@/components/Post/WechatPay'
-import { ThumbUpIcon, ChevronLeftIcon, ArrowUpIcon } from '@heroicons/react/outline'
+import { ThumbUpIcon, ChevronLeftIcon } from '@heroicons/react/outline'
 
 const Aside = ({ pageTitle, blockMap, frontMatter }) => {
   const [showPay, setShowPay] = useState(false)
-  const [showScrollElement, setShowScrollElement] = useState(false)
 
-  useEffect(() => {
-    window.addEventListener('scroll', () => {
-      if (window.pageYOffset > 400) {
-        setShowScrollElement(true)
+  // 检查是否有目录节点
+  const hasTableOfContents = () => {
+    // 检查是否应该显示目录
+    if (!blockMap) return false;
+    
+    try {
+      let collectionId, page;
+      if (pageTitle) {
+        collectionId = Object.keys(blockMap.block)[0];
+        page = blockMap.block[collectionId].value;
       } else {
-        setShowScrollElement(false)
+        if (!blockMap.collection) return false;
+        collectionId = Object.keys(blockMap.collection)[0];
+        page = Object.values(blockMap.block).find(block => block.value.parent_id === collectionId)?.value;
       }
-    })
-  }, [frontMatter, pageTitle])
+      
+      // 如果无法获取页面信息，则不显示目录
+      if (!page) return false;
+      
+      return true;
+    } catch (error) {
+      console.error('Error checking for table of contents:', error);
+      return false;
+    }
+  }
+
+  // 只有在有目录内容时才显示
+  const shouldShowToc = hasTableOfContents();
+
   return (
     <>
-      <aside className='hidden sticky md:flex md:flex-col md:items-center md:self-start md:ml-8 md:inset-y-1/2'>
-        <div className='flex flex-col items-center text-center'>
-          <div className='bg-gray-100 dark:bg-gray-700 grid rounded-lg block p-2 gap-y-5 nav'>
-            {BLOG.showWeChatPay && (
-              <button
-                onClick={() => setShowPay((showPay) => !showPay)}
-                className='text-gray-600 dark:text-day hover:text-gray-400 dark:hover:text-gray-400'
-              >
-                <ThumbUpIcon className='w-5 h-5' />
-              </button>
-            )}
-            {pageTitle && (
-              <Link
-                passHref
-                href={`${BLOG.path}/${frontMatter.slug}`}
-                scroll={false}
-                className='text-gray-600 dark:text-day hover:text-gray-400 dark:hover:text-gray-400'
-              >
-                <ChevronLeftIcon className='w-5 h-5' />
-              </Link>
-            )}
-            {showScrollElement && (
-              <button
-                onClick={() =>
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }
-                className='text-gray-600 dark:text-day hover:text-gray-400 dark:hover:text-gray-400'
-              >
-                <ArrowUpIcon className='w-5 h-5' />
-              </button>
-            )}
-          </div>
+      {/* 只在有目录内容且屏幕宽度够大时才显示目录组件 */}
+      {shouldShowToc && (
+        <div className="hidden xl:block">
+          <TableOfContents
+            blockMap={blockMap}
+            pageTitle={pageTitle}
+            frontMatter={frontMatter}
+          />
         </div>
-        {showScrollElement && (
-          <div className="absolute left-full toc-fade-in">
-            <TableOfContents
-              className="sticky"
-              blockMap={blockMap}
-              pageTitle={pageTitle}
-              frontMatter={frontMatter}
-            />
-          </div>
-        )}
-      </aside>
-      {showPay && <WechatPay />}
-      {showScrollElement && (
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className='md:hidden fixed inline-flex bottom-5 right-5 p-2 rounded-lg z-10 shadow bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'
-        >
-          <ArrowUpIcon className='text-gray-600 dark:text-day w-5 h-5' />
-        </button>
       )}
+      
+      {/* 打赏功能，与目录独立 */}
+      {BLOG.showWeChatPay && (
+        <div className="fixed bottom-10 right-10 z-10">
+          <button
+            onClick={() => setShowPay(prev => !prev)}
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 shadow-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          >
+            <ThumbUpIcon className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+      
+      {/* 打赏弹窗 */}
+      {showPay && <WechatPay />}
     </>
   )
 }

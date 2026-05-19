@@ -26,18 +26,20 @@ const Layout = ({ blockMap, frontMatter, fullWidth = false, subPage = false }) =
       type='article'
       fullWidth={fullWidth}
     >
-      <motion.div className='flex flex-row'>
+      <motion.div className='w-full' suppressHydrationWarning={true}>
         <Content
           frontMatter={frontMatter}
           blockMap={blockMap}
           pageTitle={showSubPageTitle ? pageTitle : null}
         />
-        <Aside
-          frontMatter={frontMatter}
-          blockMap={blockMap}
-          pageTitle={showSubPageTitle ? pageTitle : null}
-        />
       </motion.div>
+      
+      <Aside
+        frontMatter={frontMatter}
+        blockMap={blockMap}
+        pageTitle={showSubPageTitle ? pageTitle : null}
+      />
+      
       <PostFooter />
       <Comments frontMatter={frontMatter} />
     </Container>

@@ -67,6 +67,8 @@ svg + .notion-page-title-text {
   @apply relative border-b-2 bg-origin-border bg-no-repeat text-blue-600 border-b-gray-200 dark:text-blue-300 dark:border-b-gray-600;
   background-position: 50% 100%;
   background-size: 0 0.1rem;
+  display: inline-flex;
+  align-items: center;
 }
 .notion-link:focus,
 .notion-link:hover {
@@ -293,4 +295,146 @@ pre.notion-code {
 .notion-hr {
   border-bottom-width: 1px;
   border-bottom-color: #D7D9DA;
+}
+
+/* Mention 样式 */
+.notion-mention,
+.notion-text-mention {
+  @apply inline-flex items-center px-1.5 py-0.5 rounded-md text-sm font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 transition-colors;
+  border: 1px solid rgba(55, 125, 255, 0.2);
+  margin: 0 2px;
+  white-space: nowrap;
+}
+
+.notion-mention:hover,
+.notion-text-mention:hover {
+  @apply bg-blue-100 dark:bg-blue-800/40;
+}
+
+.notion-mention-user,
+.notion-text-mention[data-type="user"] {
+  @apply bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300;
+  border: 1px solid rgba(146, 82, 234, 0.2);
+}
+
+.notion-mention-user:hover,
+.notion-text-mention[data-type="user"]:hover {
+  @apply bg-purple-100 dark:bg-purple-800/40;
+}
+
+.notion-mention-page,
+.notion-text-mention[data-type="page"] {
+  @apply bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.notion-mention-page:hover,
+.notion-text-mention[data-type="page"]:hover {
+  @apply bg-green-100 dark:bg-green-800/40;
+}
+
+.notion-mention-date,
+.notion-text-mention[data-type="date"] {
+  @apply bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300;
+  border: 1px solid rgba(234, 179, 8, 0.2);
+}
+
+.notion-mention-date:hover,
+.notion-text-mention[data-type="date"]:hover {
+  @apply bg-yellow-100 dark:bg-yellow-800/40;
+}
+
+.notion-mention-template,
+.notion-text-mention[data-type="template_mention"] {
+  @apply bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300;
+  border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.notion-mention-template:hover,
+.notion-text-mention[data-type="template_mention"]:hover {
+  @apply bg-gray-100 dark:bg-gray-600/50;
+}
+
+/* 外部链接图标样式 */
+.notion-link-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.github-icon svg {
+  width: 14px;
+  height: 14px;
+  color: #24292e;
+  display: inline-block !important;
+}
+
+.notion-github-link {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.pulsemcp-icon, .mcpso-icon, .glama-icon, .cursor-icon, .auto-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-weight: bold;
+  font-size: 12px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+.pulsemcp-icon {
+  background-color: #6366f1;
+  color: white;
+}
+
+.mcpso-icon {
+  background-color: #0284c7;
+  color: white;
+}
+
+.glama-icon {
+  background-color: #4b5563;
+  color: white;
+}
+
+.cursor-icon {
+  font-family: monospace;
+  color: #000;
+}
+
+.smithery-icon {
+  font-size: 14px;
+}
+
+/* 自动生成的图标样式 */
+.auto-icon {
+  background-color: #64748b;
+  color: white;
+}
+
+/* 页面图标样式 */
+.notion-page-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.notion-page-icon-image {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* 修复图标在行内的对齐问题 */
+.notion-text img, 
+.notion-text svg {
+  vertical-align: middle;
+  display: inline-block;
 }

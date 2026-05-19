@@ -23,6 +23,25 @@ html::-webkit-scrollbar-thumb {
   background-color: var(--thumbBG);
 }
 
+/* 为目录添加自定义滚动条 */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--thumbBG) var(--scrollbarBG);
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: var(--scrollbarBG);
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--thumbBG);
+  border-radius: 4px;
+}
+.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #4b5563;
+}
+
 ::selection {
   background: rgba(45, 170, 219, 0.3);
 }
@@ -97,10 +116,41 @@ nav {
   }
 }
 
+.toc-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .md-cover {
   @apply bg-gradient-to-r from-gray-100 to-gray-100 group-hover:from-gray-200 group-hover:via-gray-200 dark:from-gray-700 dark:to-gray-700 dark:group-hover:from-gray-600 dark:group-hover:via-gray-600 group-hover:to-transparent;
 }
 
 .sm-cover {
   @apply bg-gradient-to-r from-gray-100 via-gray-100 group-hover:from-gray-200 group-hover:via-gray-200 dark:from-gray-700 dark:via-gray-700 dark:group-hover:from-gray-600 dark:group-hover:via-gray-600 to-transparent;
+}
+
+/* 自定义目录阴影 */
+.custom-shadow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 0 6px rgba(0, 0, 0, 0.05);
+}
+
+.dark .custom-shadow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 6px rgba(0, 0, 0, 0.2);
+}
+
+/* 目录默认位置 - 在JavaScript加载前保持显示 */
+@media (min-width: 1280px) {
+  .toc-default-position {
+    right: calc((100vw - 768px) / 4);
+  }
 }

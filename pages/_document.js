@@ -1,5 +1,6 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 import BLOG from '@/blog.config'
+import CJK from '@/lib/cjk'
 
 class MyDocument extends Document {
   static async getInitialProps(ctx) {
@@ -9,7 +10,10 @@ class MyDocument extends Document {
 
   render() {
     return (
-      <Html lang={BLOG.lang}>
+      <Html
+        lang={BLOG.lang}
+        className={BLOG.appearance === 'dark' ? 'dark' : undefined}
+      >
         <Head>
           <link rel='icon' href='/favicon.ico' />
           <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
@@ -47,8 +51,43 @@ class MyDocument extends Document {
               }
             />
           )}
+          {BLOG.font === 'serif' ? (
+            <>
+              <link
+                rel="preload"
+                href="/fonts/SourceSerif.var.woff2"
+                as="font"
+                type="font/woff2"
+                crossOrigin="anonymous"
+              />
+              <link
+                rel="preload"
+                href="/fonts/SourceSerif-Italic.var.woff2"
+                as="font"
+                type="font/woff2"
+                crossOrigin="anonymous"
+              />
+            </>
+          ) : (
+            <>
+              <link
+                rel="preload"
+                href="/fonts/IBMPlexSansVar-Roman.woff2"
+                as="font"
+                type="font/woff2"
+                crossOrigin="anonymous"
+              />
+              <link
+                rel="preload"
+                href="/fonts/IBMPlexSansVar-Italic.woff2"
+                as="font"
+                type="font/woff2"
+                crossOrigin="anonymous"
+              />
+            </>
+          )}
         </Head>
-        <body className='bg-day dark:bg-night'>
+        <body className={`${BLOG.font === 'serif' ? 'font-serif' : 'font-sans'} ${CJK()}`}>
           <Main />
           <NextScript />
         </body>

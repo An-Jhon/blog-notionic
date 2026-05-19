@@ -4,19 +4,25 @@ import BLOG from '@/blog.config'
 import { useRouter } from 'next/router'
 import Loading from '@/components/Loading'
 import NotFound from '@/components/NotFound'
+import TableOfContents from '@/components/Post/TableOfContents'
 
 const Post = ({ post, blockMap }) => {
   const router = useRouter()
   if (router.isFallback) {
-    return (
-      <Loading />
-    )
+    return <Loading />
   }
   if (!post) {
     return <NotFound statusCode={404} />
   }
   return (
-    <Layout blockMap={blockMap} frontMatter={post} fullWidth={post.fullWidth} />
+    <>
+      <Layout blockMap={blockMap} frontMatter={post} fullWidth={post.fullWidth} />
+      <TableOfContents 
+        blockMap={blockMap} 
+        frontMatter={post}
+        className="fixed right-8 top-24 xl:top-32 hidden xl:block"
+      />
+    </>
   )
 }
 

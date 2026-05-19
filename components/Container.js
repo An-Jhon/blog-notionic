@@ -15,6 +15,7 @@ const Container = ({ children, fullWidth, ...customMeta }) => {
         className={`m-auto flex-grow w-full transition-all ${
           !fullWidth ? 'max-w-custom-3xl px-4' : 'px-4 md:px-24'
         }`}
+        suppressHydrationWarning={true}
       >
         {children}
       </main>
