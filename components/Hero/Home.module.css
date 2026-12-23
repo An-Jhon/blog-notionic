@@ -1,0 +1,157 @@
+.header,
+.hero {
+  width: calc(100% - 96px);
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.header {
+  height: 88px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.wordmark {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.navigation {
+  color: var(--site-nav);
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
+}
+.sections {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  white-space: nowrap;
+}
+.sections a[aria-current='page'] {
+  box-shadow: inset 0 -2px currentColor;
+  font-weight: 600;
+}
+.navigation a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actions::before {
+  content: '';
+  width: 1px;
+  height: 14px;
+  background: var(--site-border);
+  margin-inline-end: 4px;
+}
+.actions > * {
+  width: 44px;
+}
+.mail svg {
+  width: 23px;
+  height: 23px;
+}
+.navigation :is(.mail, button) {
+  color: var(--site-muted);
+  transition: color 160ms ease;
+}
+.header :is(a, button):is(:hover, :focus-visible) {
+  color: var(--site-text);
+}
+.header a:focus-visible,
+.header button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.hero {
+  height: calc(100vh - 88px);
+  height: calc(100svh - 88px);
+  min-height: 260px;
+  position: relative;
+}
+.gravity {
+  position: absolute;
+  top: -88px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  width: 100vw;
+  height: calc(100% + 88px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.gravity:active {
+  cursor: grabbing;
+}
+@media (max-width: 900px) {
+  .header,
+  .hero {
+    width: calc(100% - 64px);
+  }
+}
+@media (max-width: 880px) {
+  .header {
+    height: 112px;
+    padding-bottom: 44px;
+  }
+  .sections {
+    position: absolute;
+    inset: auto 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .sections a:focus-visible {
+    outline-offset: -2px;
+  }
+  .actions::before {
+    display: none;
+  }
+  .hero {
+    height: calc(100vh - 112px);
+    height: calc(100svh - 112px);
+  }
+  .gravity {
+    top: -112px;
+    height: calc(100% + 112px);
+  }
+}
+@media (max-width: 640px) {
+  .header,
+  .hero {
+    width: calc(100% - 40px);
+  }
+  .header {
+    gap: 12px;
+  }
+  .wordmark {
+    font-size: 21px;
+  }
+  .navigation {
+    gap: 10px;
+  }
+  .navigation a {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .actions > * {
+    width: 28px;
+  }
+}
+@media (max-height: 500px) and (min-width: 641px) {
+  .gravity {
+    height: 86%;
+  }
+}

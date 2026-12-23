@@ -13,7 +13,7 @@ const Pagination = ({ page, showNext }) => {
   if (currentPage !== 1 && !showNext) additionalClassName = 'justify-start'
   return (
     <div
-      className={`flex font-medium text-black dark:text-gray-100 ${additionalClassName}`}
+      className={`mt-8 flex text-sm font-medium uppercase tracking-[0.14em] text-[color:var(--site-text)] ${additionalClassName}`}
     >
       {currentPage !== 1 && (
         <Link scroll={false}
@@ -23,7 +23,7 @@ const Pagination = ({ page, showNext }) => {
               : `/page/${currentPage - 1}`
           }
         >
-          <button rel='prev' className='block cursor-pointer'>
+          <button rel='prev' className='site-surface rounded-full px-5 py-3 hover:border-[color:var(--site-accent)]'>
             <ChevronLeftIcon className='inline-block mb-1 h-5 w-5' />{' '}
             {t.PAGINATION.PREV}
           </button>
@@ -31,7 +31,7 @@ const Pagination = ({ page, showNext }) => {
       )}
       {showNext && (
         <Link href={`/page/${currentPage + 1}`} scroll={false}>
-          <button rel='next' className='block cursor-pointer'>
+          <button rel='next' className='site-surface rounded-full px-5 py-3 hover:border-[color:var(--site-accent)]'>
             {t.PAGINATION.NEXT}{' '}
             <ChevronRightIcon className='inline-block mb-1 h-5 w-5' />
           </button>

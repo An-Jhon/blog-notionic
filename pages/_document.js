@@ -1,6 +1,14 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 import BLOG from '@/blog.config'
-import CJK from '@/lib/cjk'
+
+const cjkClassName = ['zh', 'zh-cn', 'zh-tw', 'zh-hk', 'ko', 'ja'].some(
+  (value) =>
+    String(BLOG.lang || '')
+      .toLowerCase()
+      .includes(value)
+)
+  ? 'cjk-compact-spacing'
+  : ''
 
 class MyDocument extends Document {
   static async getInitialProps(ctx) {
@@ -11,7 +19,11 @@ class MyDocument extends Document {
   render() {
     return (
       <Html
-        lang={BLOG.lang}
+        lang={
+          (this.props.locale || this.props.__NEXT_DATA__?.locale) === 'en'
+            ? 'en'
+            : 'zh-CN'
+        }
         className={BLOG.appearance === 'dark' ? 'dark' : undefined}
       >
         <Head>
@@ -28,66 +40,12 @@ class MyDocument extends Document {
             title='RSS 2.0'
             href='/feed'
           ></link>
-          {BLOG.appearance === 'auto' ? (
-            <>
-              <meta
-                name='theme-color'
-                content={BLOG.lightBackground}
-                media='(prefers-color-scheme: light)'
-              />
-              <meta
-                name='theme-color'
-                content={BLOG.darkBackground}
-                media='(prefers-color-scheme: dark)'
-              />
-            </>
-          ) : (
-            <meta
-              name='theme-color'
-              content={
-                BLOG.appearance === 'dark'
-                  ? BLOG.darkBackground
-                  : BLOG.lightBackground
-              }
-            />
-          )}
-          {BLOG.font === 'serif' ? (
-            <>
-              <link
-                rel="preload"
-                href="/fonts/SourceSerif.var.woff2"
-                as="font"
-                type="font/woff2"
-                crossOrigin="anonymous"
-              />
-              <link
-                rel="preload"
-                href="/fonts/SourceSerif-Italic.var.woff2"
-                as="font"
-                type="font/woff2"
-                crossOrigin="anonymous"
-              />
-            </>
-          ) : (
-            <>
-              <link
-                rel="preload"
-                href="/fonts/IBMPlexSansVar-Roman.woff2"
-                as="font"
-                type="font/woff2"
-                crossOrigin="anonymous"
-              />
-              <link
-                rel="preload"
-                href="/fonts/IBMPlexSansVar-Italic.woff2"
-                as="font"
-                type="font/woff2"
-                crossOrigin="anonymous"
-              />
-            </>
-          )}
         </Head>
-        <body className={`${BLOG.font === 'serif' ? 'font-serif' : 'font-sans'} ${CJK()}`}>
+        <body
+          className={`${
+            BLOG.font === 'serif' ? 'font-serif' : 'font-sans'
+          } ${cjkClassName}`}
+        >
           <Main />
           <NextScript />
         </body>

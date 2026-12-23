@@ -1,45 +1,50 @@
-import BLOG from '@/blog.config'
 import Link from 'next/link'
-import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { useState } from 'react'
-import TableOfContents from './Post/TableOfContents'
-
+import BLOG from '@/blog.config'
 import FormattedDate from '@/components/Common/FormattedDate'
+import TagItem from '@/components/Common/TagItem'
 
-const BlogPost = ({ post }) => {
+export default function BlogPost({ post, children }) {
+  const tags = post.tags
+    ?.slice(0, 3)
+    .map((tag) => (
+      <TagItem
+        key={tag}
+        tag={tag}
+        isNewsletter={post.type?.[0] === 'Newsletter'}
+      />
+    ))
+  const title = <h3>{post.title}</h3>
+  const summary = post.summary && <p>{post.summary}</p>
   return (
-    <motion.div>
-      <Link passHref href={`${BLOG.path}/${post.slug}`} scroll={false}>
-        <article
-          key={post.id}
-          className='group flex flex-col overflow-hidden relative mb-5 md:mb-8 cursor-pointer rounded-xl p-5'
-        >
-          <Image
-            fill
-            unoptimized
-            alt={`${post.title}`}
-            src={post?.page_cover}
-            className='w-full h-full object-cover object-center absolute inset-0 group-hover:scale-110 transition duration-200'
-            fetchpriority="high"
-            loading="eager"
-            suppressHydrationWarning
-          />
-          <div className='hidden md:block md-cover absolute inset-0'></div>
-          <div className='md:hidden sm-cover absolute inset-0'></div>
-          <div className='relative mt-auto'>
-            <header className='flex flex-col justify-between md:flex-row md:items-baseline'>
-              <h2 className='text-xl md:text-xl font-medium mb-2 text-black dark:text-gray-100'>{post.title}</h2>
-              <span className='text-color-fix font-light flex-shrink-0 text-gray-600 dark:text-gray-400'>
-                <FormattedDate date={post.date} />
-              </span>
-            </header>
-            <p className='font-light hidden md:block leading-8 text-gray-700 dark:text-gray-400'>{post.summary}</p>
-          </div>
-        </article>
-      </Link>
-    </motion.div>
+    <article className='writing-row'>
+      <div className='writing-entry'>
+        {children ? (
+          <>
+            <div className='issue-heading'>
+              {title}
+              <div className='writing-tags'>
+                {summary}
+                {tags}
+              </div>
+            </div>
+            <div className='reading-body'>{children}</div>
+          </>
+        ) : (
+          <>
+            <Link
+              href={`${BLOG.path}/${post.slug}`}
+              className='writing-entry-link'
+            >
+              {title}
+              {summary}
+            </Link>
+            <div className='writing-tags'>
+              <FormattedDate date={post.date} />
+              {tags}
+            </div>
+          </>
+        )}
+      </div>
+    </article>
   )
 }
-
-export default BlogPost

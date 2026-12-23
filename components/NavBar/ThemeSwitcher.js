@@ -1,34 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { SunIcon, MoonIcon } from '@heroicons/react/outline'
 import { useTheme } from 'next-themes'
+import useSiteText from '@/lib/use-site-text'
 
-const ThemeSwitcher = () => {
+export default function ThemeSwitcher() {
   const { theme, setTheme } = useTheme()
-  const [hasMounted, setHasMounted] = useState(false)
-
+  const t = useSiteText()
   useEffect(() => {
-    setHasMounted(true)
-  }, [])
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    // Read the palette after next-themes applies the class to the document.
+    const frame = requestAnimationFrame(() => {
+      meta.content = getComputedStyle(document.documentElement)
+        .getPropertyValue('--site-bg')
+        .trim()
+      document.head.appendChild(meta)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      meta.remove()
+    }
+  }, [theme])
   return (
-    <>
-      <button
-        // title={`Toggle theme - current ${theme}`}
-        aria-label='ThemeSwitcher'
-        onClick={() =>
-          setTheme(
-            theme === 'light' ? 'dark' : theme === 'system' ? 'dark' : 'light'
-          )
-        }
-        className='p-2 ml-1 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer rounded-lg dark:text-gray-100'
-      >
-        {hasMounted && theme === 'dark' ? (
-          <MoonIcon className='h-5 w-5' />
-        ) : (
-          <SunIcon className='h-5 w-5' />
-        )}
-      </button>
-    </>
+    <button
+      type='button'
+      aria-label={t.theme}
+      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      className='site-control-button'
+    >
+      <MoonIcon className='h-5 w-5 dark:hidden' />
+      <SunIcon className='hidden h-5 w-5 dark:block' />
+    </button>
   )
 }
-
-export default ThemeSwitcher

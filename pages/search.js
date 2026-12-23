@@ -1,15 +1,13 @@
-import { getAllPosts, getAllTagsFromPosts } from '@/lib/notion'
+import { getAllPosts } from '@/lib/notion'
 import SearchLayout from '@/layouts/search'
 
-export default function search({ tags, posts }) {
-  return <SearchLayout tags={tags} posts={posts} />
+export default function search({ posts }) {
+  return <SearchLayout posts={posts} />
 }
 export async function getStaticProps() {
-  const posts = await getAllPosts({ onlyNewsletter: false })
-  const tags = getAllTagsFromPosts(posts)
+  const posts = await getAllPosts({ onlyPost: true })
   return {
     props: {
-      tags,
       posts
     },
     revalidate: 1

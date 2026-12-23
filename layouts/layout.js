@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { getPageTitle } from 'notion-utils'
-import { motion } from 'framer-motion'
 
 import Container from '@/components/Container'
 import Content from '@/components/Post/Content'
@@ -8,7 +7,12 @@ import Aside from '@/components/Post/Aside'
 import Comments from '@/components/Post/Comments'
 import PostFooter from '@/components/Post/PostFooter'
 
-const Layout = ({ blockMap, frontMatter, fullWidth = false, subPage = false }) => {
+const Layout = ({
+  blockMap,
+  frontMatter,
+  fullWidth = false,
+  subPage = false
+}) => {
   const [showSubPageTitle, setShowSubPageTitle] = useState(false)
 
   const pageTitle = getPageTitle(blockMap)
@@ -20,27 +24,28 @@ const Layout = ({ blockMap, frontMatter, fullWidth = false, subPage = false }) =
 
   return (
     <Container
-      title={`${frontMatter.title}${frontMatter.title === pageTitle ? '' : ' | ' + pageTitle}`}
+      title={`${frontMatter.title}${
+        frontMatter.title === pageTitle ? '' : ' | ' + pageTitle
+      }`}
       description={frontMatter.summary}
       // date={new Date(frontMatter.publishedAt).toISOString()}
       type='article'
       fullWidth={fullWidth}
     >
-      <motion.div className='w-full' suppressHydrationWarning={true}>
+      <div className='reading-layout'>
         <Content
           frontMatter={frontMatter}
           blockMap={blockMap}
           pageTitle={showSubPageTitle ? pageTitle : null}
         />
-      </motion.div>
-      
-      <Aside
-        frontMatter={frontMatter}
-        blockMap={blockMap}
-        pageTitle={showSubPageTitle ? pageTitle : null}
-      />
-      
-      <PostFooter />
+        <Aside
+          frontMatter={frontMatter}
+          blockMap={blockMap}
+          pageTitle={showSubPageTitle ? pageTitle : null}
+        />
+      </div>
+
+      <PostFooter isNewsletter={frontMatter.type?.[0] === 'Newsletter'} />
       <Comments frontMatter={frontMatter} />
     </Container>
   )

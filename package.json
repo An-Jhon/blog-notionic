@@ -41,6 +41,7 @@
     "react-dom": "^18.2.0",
     "react-notion-x": "^7.3.0",
     "sharp": "^0.34.1",
+    "three": "^0.187.0",
     "use-ackee": "^3.0.0"
   },
   "devDependencies": {
@@ -59,5 +60,6 @@
   "bugs": {
     "url": "https://github.com/izuolan/notionic/issues",
     "email": "i@zuolan.me"
-  }
+  },
+  "packageManager": "pnpm@8.15.8"
 }

@@ -13,7 +13,11 @@ const Container = ({ children, fullWidth, ...customMeta }) => {
       <SEO meta={meta} />
       <main
         className={`m-auto flex-grow w-full transition-all ${
-          !fullWidth ? 'max-w-custom-3xl px-4' : 'px-4 md:px-24'
+          fullWidth
+            ? 'px-5 md:px-10 lg:px-16'
+            : customMeta.type === 'article'
+            ? 'max-w-[1688px] px-5 md:px-6'
+            : 'max-w-6xl px-5 md:px-6'
         }`}
         suppressHydrationWarning={true}
       >

@@ -1,93 +1,205 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 import BlogPost from '@/components/BlogPost'
 import Container from '@/components/Container'
-import Tags from '@/components/Common/Tags'
-import PropTypes from 'prop-types'
-import { lang } from '@/lib/lang'
-import { useRouter } from 'next/router'
+import { englishCategories } from '@/lib/site-text.mjs'
+import { getAllTagsFromPosts } from '@/lib/notion/getAllTagsFromPosts'
+import { groupMonths } from '@/lib/group-months.mjs'
+import useSiteText from '@/lib/use-site-text'
 
-const SearchLayout = ({ tags, posts, currentTag }) => {
-  const [searchValue, setSearchValue] = useState('')
-  const { locale } = useRouter()
-  const t = lang[locale]
+const PAGE_SIZE = 10
 
-  let filteredBlogPosts = []
-  if (posts) {
-    filteredBlogPosts = posts.filter((post) => {
-      const tagContent = post.tags ? post.tags.join(' ') : ''
-      const searchContent = post.title + post.summary + tagContent
-      return searchContent.toLowerCase().includes(searchValue.toLowerCase())
+function groupPages(posts, locale) {
+  // Keep the last month intact even when it takes the page past ten posts.
+  const pages = [[]]
+  let size = 0
+  for (const group of groupMonths(posts, locale)) {
+    if (size >= PAGE_SIZE) {
+      pages.push([])
+      size = 0
+    }
+    pages[pages.length - 1].push(group)
+    size += group.entries.length
+  }
+  return pages
+}
+
+export default function SearchLayout({ posts = [], currentTag }) {
+  const t = useSiteText()
+  const router = useRouter()
+  const [query, setQuery] = useState('')
+  const [tagQuery, setTagQuery] = useState('')
+  const showTags = !currentTag && router.query.view === 'tags'
+  const tags = showTags
+    ? Object.entries(getAllTagsFromPosts(posts))
+        .sort((a, b) => b[1] - a[1])
+        .filter(([tag]) =>
+          tag.toLowerCase().includes(tagQuery.trim().toLowerCase())
+        )
+    : []
+  const categories = [...new Set(posts.flatMap((post) => post.category || []))]
+  const category = categories.includes(router.query.category)
+    ? router.query.category
+    : ''
+  const normalized = query.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+  const filtered = posts.filter(
+    (post) =>
+      (!category || post.category?.includes(category)) &&
+      `${post.title || ''} ${post.summary || ''} ${(post.tags || []).join(' ')}`
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase()
+        .includes(normalized)
+  )
+  const pages = groupPages(filtered, t.locale)
+  const pageCount = pages.length
+  const currentPage = Math.min(
+    pageCount,
+    Math.max(1, Number.parseInt(router.query.page, 10) || 1)
+  )
+  const updateResults = (page, selected = category) => {
+    const params = { ...router.query, page, category: selected }
+    delete params.view
+    if (!selected) delete params.category
+    if (page === 1) delete params.page
+    router.replace({ pathname: router.pathname, query: params }, undefined, {
+      shallow: true,
+      scroll: false
     })
   }
-
-  // 新增状态变量 showTags，用于控制是否显示标签
-  const [showTags, setShowTags] = useState(true)
-
-  // 在搜索结果发生变化时，更新 showTags 状态
-  useEffect(() => {
-    // 只有当搜索框中有输入时，才更新 showTags 状态
-    if (searchValue !== '') {
-      if (filteredBlogPosts.length > 0) {
-        setShowTags(false)
-      } else {
-        setShowTags(true)
-      }
-    } else {
-      // 当搜索框为空时，根据 currentTag 的值来更新 showTags 状态
-      if (currentTag) {
-        setShowTags(false)
-      } else {
-        setShowTags(true)
-      }
-    }
-  }, [filteredBlogPosts, searchValue, currentTag])
-
+  const changePage = (next) => {
+    updateResults(next)
+    document
+      .getElementById('writing-results')
+      ?.scrollIntoView({ block: 'start', behavior: 'auto' })
+  }
   return (
-    <Container>
-      <div className='relative'>
-        <input
-          type='text'
-          placeholder={
-            currentTag
-              ? `${t.SEARCH.ONLY_SEARCH} #${currentTag}`
-              : `${t.SEARCH.PLACEHOLDER}`
-          }
-          className='w-full bg-white dark:bg-gray-600 shadow-md rounded-lg outline-none focus:shadow p-3'
-          onChange={(e) => setSearchValue(e.target.value)}
-        />
-        <svg
-          className='absolute right-3 top-3 h-5 w-5 text-gray-400'
-          xmlns='http://www.w3.org/2000/svg'
-          fill='none'
-          viewBox='0 0 24 24'
-          stroke='currentColor'
+    <Container
+      title={currentTag ? `${currentTag} | ${t.articles}` : t.articles}
+    >
+      <section className='archive-page'>
+        <div className='archive-heading'>
+          <div>
+            <h1>{currentTag || t.articles}</h1>
+            <p className='archive-count'>
+              {showTags ? tags.length : filtered.length}{' '}
+              {showTags ? t.tagCount : query ? t.results : t.count}
+            </p>
+          </div>
+          <div className='archive-search'>
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='1.4'
+              aria-hidden='true'
+            >
+              <circle cx='10.5' cy='10.5' r='6.5' />
+              <path d='m16 16 5 5' />
+            </svg>
+            <input
+              type='search'
+              value={showTags ? tagQuery : query}
+              aria-label={showTags ? t.searchTags : t.search}
+              placeholder={showTags ? t.searchTags : t.searchPlaceholder}
+              onChange={(event) => {
+                if (showTags) return setTagQuery(event.target.value)
+                setQuery(event.target.value)
+                if (router.query.page) updateResults(1)
+              }}
+            />
+          </div>
+        </div>
+        <div
+          className='archive-categories'
+          role='group'
+          aria-label={t.categories}
         >
-          <path
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            strokeWidth='2'
-            d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
-          ></path>
-        </svg>
-      </div>
-      <div className='article-container my-8'>
-        {!filteredBlogPosts.length && (
-          <p className='text-gray-500 dark:text-gray-300'>
-            {t.SEARCH.NOT_FOUND}
-          </p>
+          {currentTag && <Link href='/search'>{t.all} ↗</Link>}
+          {['', ...categories].map((name) => (
+            <button
+              key={name}
+              type='button'
+              aria-pressed={!showTags && category === name}
+              onClick={() => updateResults(1, name)}
+            >
+              {(router.locale === 'en' && englishCategories[name]) ||
+                name ||
+                t.allCategories}
+            </button>
+          ))}
+          <Link
+            className='archive-tags-link'
+            href='/search?view=tags'
+            scroll={false}
+            aria-current={showTags ? 'page' : undefined}
+          >
+            <span aria-hidden='true'>#</span> {t.tags}
+          </Link>
+        </div>
+        {showTags ? (
+          <nav className='archive-cloud' aria-label={t.tags}>
+            {!tags.length && (
+              <p className='archive-empty' role='status'>
+                {t.emptyTags}
+              </p>
+            )}
+            {tags.map(([tag, count]) => (
+              <Link
+                key={tag}
+                prefetch={false}
+                href={`/tag/${encodeURIComponent(tag)}`}
+                style={{
+                  '--weight': Math.min(1, Math.log2(count) / Math.log2(12))
+                }}
+              >
+                {tag}
+              </Link>
+            ))}
+          </nav>
+        ) : (
+          <div
+            id='writing-results'
+            className='writing-results'
+            aria-label={t.articles}
+          >
+            {!filtered.length ? (
+              <p className='archive-empty' role='status'>
+                {t.empty}
+              </p>
+            ) : null}
+            {pages[currentPage - 1].map(({ month, entries }) => (
+              <section key={month} className='archive-month'>
+                <h2>{month}</h2>
+                {entries.map((post) => (
+                  <BlogPost key={post.id} post={post} />
+                ))}
+              </section>
+            ))}
+            {pageCount > 1 ? (
+              <nav className='archive-pagination' aria-label={t.page}>
+                <button
+                  type='button'
+                  disabled={currentPage === 1}
+                  onClick={() => changePage(currentPage - 1)}
+                >
+                  {t.previous}
+                </button>
+                <span>
+                  {currentPage} / {pageCount}
+                </span>
+                <button
+                  type='button'
+                  disabled={currentPage === pageCount}
+                  onClick={() => changePage(currentPage + 1)}
+                >
+                  {t.next}
+                </button>
+              </nav>
+            ) : null}
+          </div>
         )}
-        {/* 只有当 showTags 为 true 时才渲染 Tags 组件 */}
-        {showTags && <Tags tags={tags} currentTag={currentTag} />}
-        {filteredBlogPosts.slice(0, 20).map((post) => (
-          <BlogPost key={post.id} post={post} />
-        ))}
-      </div>
+      </section>
     </Container>
   )
 }
-SearchLayout.propTypes = {
-  posts: PropTypes.array.isRequired,
-  tags: PropTypes.object.isRequired,
-  currentTag: PropTypes.string
-}
-export default SearchLayout

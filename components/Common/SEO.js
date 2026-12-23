@@ -20,7 +20,7 @@ const SEO = ({ meta }) => {
   return (
     <Head>
       <title>{meta.title}</title>
-      {/* <meta content={BLOG.darkBackground} name='theme-color' /> */}
+      {meta.type === 'article' && <meta name='referrer' content='same-origin' />}
       <meta name='robots' content='follow, index' />
       <meta charSet='UTF-8' />
       {BLOG.seo.googleSiteVerification && (
@@ -33,7 +33,7 @@ const SEO = ({ meta }) => {
         <meta name='keywords' content={BLOG.seo.keywords.join(', ')} />
       )}
       <meta name='description' content={meta.description} />
-      <meta property='og:locale' content={BLOG.lang} />
+      <meta property='og:locale' content={router.locale === 'en' ? 'en_US' : 'zh_CN'} />
       <meta property='og:title' content={meta.title} />
       <meta property='og:description' content={meta.description} />
       <meta

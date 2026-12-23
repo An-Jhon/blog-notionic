@@ -1,12 +1,13 @@
+import Section from '@/layouts/section'
+import { loadPageCollections } from '@/lib/notion/loadPageCollections'
 import Layout from '@/layouts/layout'
 import { getAllPosts, getPostBlocks } from '@/lib/notion'
 import BLOG from '@/blog.config'
 import { useRouter } from 'next/router'
 import Loading from '@/components/Loading'
 import NotFound from '@/components/NotFound'
-import TableOfContents from '@/components/Post/TableOfContents'
 
-const Post = ({ post, blockMap }) => {
+const Post = ({ post, blockMap, galleries }) => {
   const router = useRouter()
   if (router.isFallback) {
     return <Loading />
@@ -14,15 +15,11 @@ const Post = ({ post, blockMap }) => {
   if (!post) {
     return <NotFound statusCode={404} />
   }
+  if (post.type?.[0] === 'Page') {
+    return <Section galleries={galleries} post={post} blockMap={blockMap} />
+  }
   return (
-    <>
-      <Layout blockMap={blockMap} frontMatter={post} fullWidth={post.fullWidth} />
-      <TableOfContents 
-        blockMap={blockMap} 
-        frontMatter={post}
-        className="fixed right-8 top-24 xl:top-32 hidden xl:block"
-      />
-    </>
+    <Layout blockMap={blockMap} frontMatter={post} fullWidth={post.fullWidth} />
   )
 }
 
@@ -38,15 +35,19 @@ export async function getStaticProps({ params: { slug } }) {
   const posts = await getAllPosts({ onlyNewsletter: false })
   const post = posts.find((t) => t.slug === slug)
 
-  try {
-    const blockMap = await getPostBlocks(post.id)
+  if (!post) {
     return {
       props: {
-        post,
-        blockMap
+        post: null,
+        blockMap: null
       },
       revalidate: 1
     }
+  }
+
+  let blockMap
+  try {
+    blockMap = await getPostBlocks(post.id)
   } catch (err) {
     console.error(err)
     return {
@@ -56,6 +57,10 @@ export async function getStaticProps({ params: { slug } }) {
       }
     }
   }
+  const galleries = ['books', 'friends'].includes(slug)
+    ? await loadPageCollections(blockMap, post)
+    : null
+  return { props: { post, blockMap, galleries }, revalidate: 1 }
 }
 
 export default Post

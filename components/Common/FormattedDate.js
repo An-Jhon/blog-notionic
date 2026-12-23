@@ -1,31 +1,15 @@
-import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import BLOG from '@/blog.config'
 
-import dayjs from 'dayjs'
-import localizedFormat from 'dayjs/plugin/localizedFormat'
-
-dayjs.extend(localizedFormat)
-
-export default function FormattedDate ({ date }) {
-  const [ formattedDate, setFormattedDate ] = useState('')
+export default function FormattedDate({ date }) {
   const { locale } = useRouter()
-
-  useEffect(() => {
-    const loadLocale = async () => {
-      try {
-        await import(`dayjs/locale/${locale}`)
-        dayjs.locale(locale)
-        setFormattedDate(dayjs(date).format('ll'))
-      } catch (err) {
-        console.warn(`dayjs locale \`${locale}\` not found`)
-        // Fallback to default locale
-        dayjs.locale('en')
-        setFormattedDate(dayjs(date).format('ll'))
-      }
-    }
-    loadLocale()
-  }, [locale, date])
-
-  return <span>{formattedDate}</span>
+  const value = new Date(date)
+  if (!date || Number.isNaN(value.getTime())) return null
+  const label = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'zh-CN', {
+    year: 'numeric',
+    month: locale === 'en' ? 'short' : '2-digit',
+    day: '2-digit',
+    timeZone: BLOG.timezone
+  }).format(value)
+  return <time dateTime={value.toISOString()}>{label}</time>
 }

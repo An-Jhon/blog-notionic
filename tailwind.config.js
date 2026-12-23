@@ -1,12 +1,15 @@
 const BLOG = require('./blog.config')
 const { fontFamily } = require('tailwindcss/defaultTheme')
-const CJK = require('./lib/cjk')
-const fontSansCJK = !CJK()
+const isCjkLanguage = ['zh', 'zh-cn', 'zh-tw', 'zh-hk', 'ko', 'ja'].some((value) =>
+  String(BLOG.lang || '').toLowerCase().includes(value)
+)
+const cjkClassName = isCjkLanguage ? 'cjk-compact-spacing' : ''
+const fontSansCJK = !cjkClassName
   ? []
-  : [`"Noto Sans CJK ${CJK()}"`, `"Noto Sans ${CJK()}"`]
-const fontSerifCJK = !CJK()
+  : [`"Noto Sans CJK ${cjkClassName}"`, `"Noto Sans ${cjkClassName}"`]
+const fontSerifCJK = !cjkClassName
   ? []
-  : [`"Noto Serif CJK ${CJK()}"`, `"Noto Serif ${CJK()}"`]
+  : [`"Noto Serif CJK ${cjkClassName}"`, `"Noto Serif ${cjkClassName}"`]
 
 module.exports = {
   // mode: 'jit',

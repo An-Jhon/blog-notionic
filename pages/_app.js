@@ -6,6 +6,7 @@ import 'katex/dist/katex.min.css'
 // 应用样式
 import '@/styles/globals.css'
 import '@/styles/notion.css'
+import '@/styles/writing.css'
 // 配置和组件
 import BLOG from '@/blog.config'
 import dynamic from 'next/dynamic'
@@ -18,6 +19,7 @@ import NProgress from 'nprogress'
 import '@/styles/nprogress.css'
 import Header from '@/components/NavBar/Header'
 import Footer from '@/components/NavBar/Footer'
+import { HomeHeader } from '@/components/NavBar/Home'
 import { initClient } from '@/lib/client-fixed'
 
 // 动态导入分析组件
@@ -51,8 +53,14 @@ const MyApp = ({ Component, pageProps }) => {
   }, [])
 
   return (
-    <ThemeProvider attribute='class' enableSystem={true} defaultTheme={BLOG.appearance}>
-      <>
+    <ThemeProvider
+      attribute='class'
+      defaultTheme='light'
+      storageKey='gravity-theme'
+      enableColorScheme={false}
+      enableSystem={false}
+    >
+      <div className={`site-shell min-h-screen${router.pathname === '/' ? ' site-shell-home' : ''}`}>
         {BLOG.analytics && BLOG.analytics.provider === 'ackee' && (
           <Ackee
             ackeeServerUrl={BLOG.analytics.ackeeConfig.dataAckeeServer}
@@ -60,11 +68,11 @@ const MyApp = ({ Component, pageProps }) => {
           />
         )}
         {BLOG.analytics && BLOG.analytics.provider === 'ga' && <Gtag />}
-        <Header />
+        {router.pathname === '/' ? <HomeHeader /> : <Header isNewsletter={pageProps.post?.type?.[0] === 'Newsletter'} />}
         <Component {...pageProps} />
-        <Footer />
+        {router.pathname !== '/' ? <Footer /> : null}
         <Scripts />
-      </>
+      </div>
     </ThemeProvider>
   )
 }

@@ -1,4 +1,6 @@
-import BLOG from '@/blog.config'
+import { useTheme } from 'next-themes'
+import { mapNotionImage } from '@/lib/notion/mapAttachment.mjs'
+import useSiteText from '@/lib/use-site-text'
 import PropTypes from 'prop-types'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
@@ -8,10 +10,7 @@ import Image from 'next/image'
 import { NotionRenderer } from 'react-notion-x'
 
 // 动态导入组件
-const Code = dynamic(() =>
-  import('react-notion-x/build/third-party/code').then((m) => m.Code), 
-  { ssr: false }
-)
+const Code = dynamic(() => import('@/components/Post/Code'), { ssr: false })
 const Collection = dynamic(() =>
   import('react-notion-x/build/third-party/collection').then((m) => m.Collection), 
   { ssr: false }
@@ -246,8 +245,10 @@ const components = {
 /**
  * Notion page renderer
  */
-const NotionPageRenderer = ({ blockMap, frontMatter }) => {
+const NotionPageRenderer = ({ blockMap, frontMatter, collectionComponent }) => {
   const router = useRouter()
+  const t = useSiteText()
+  const { resolvedTheme } = useTheme()
   const [domLoaded, setDomLoaded] = useState(false)
 
   // 页面加载后再渲染，避免SSR和客户端渲染不一致的问题
@@ -257,7 +258,7 @@ const NotionPageRenderer = ({ blockMap, frontMatter }) => {
 
   // 如果是客户端渲染但DOM还没加载完成，显示加载中
   if (!domLoaded) {
-    return <div className="notion-container">Loading...</div>
+    return <div className="notion-container">{t.loading}…</div>
   }
 
   // 映射Notion页面URL
@@ -271,23 +272,17 @@ const NotionPageRenderer = ({ blockMap, frontMatter }) => {
       <NotionRenderer
         recordMap={blockMap}
         mapPageUrl={mapPageUrl}
-        components={components}
+        components={collectionComponent ? { ...components, Collection: collectionComponent } : components}
         showTableOfContents={false}
         minTableOfContentsItems={3}
         fullPage={false}
-        darkMode={false}
+        darkMode={resolvedTheme === 'dark'}
         previewImages={true}
         showCollectionViewDropdown={false}
         defaultPageIcon={null}
         defaultPageCover={null}
         defaultPageCoverPosition={0.5}
-        mapImageUrl={(url, block) => {
-          if (!url) return ''
-          if (url.startsWith('data:')) return url
-          // 如果是相对路径，转换为绝对路径
-          if (url.startsWith('/')) return `${BLOG.link}${url}`
-          return url
-        }}
+        mapImageUrl={mapNotionImage}
       />
     </div>
   )
@@ -296,6 +291,7 @@ const NotionPageRenderer = ({ blockMap, frontMatter }) => {
 export default NotionPageRenderer
 
 NotionPageRenderer.propTypes = {
+  collectionComponent: PropTypes.func,
   frontMatter: PropTypes.object.isRequired,
   blockMap: PropTypes.object.isRequired
 }

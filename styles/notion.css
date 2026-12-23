@@ -1,8 +1,9 @@
 /* NOTION CSS OVERRIDE */
 
 .notion {
-  @apply text-gray-600 dark:text-gray-300;
+  color: var(--site-muted);
   overflow-wrap: break-word;
+  font-size: 1rem;
 }
 .notion,
 .notion-text,
@@ -10,7 +11,7 @@
 .notion-h-title {
   @apply leading-8;
   @apply p-0;
-  @apply my-2;
+  @apply my-3;
 }
 
 .notion-page-link {
@@ -54,9 +55,12 @@ svg + .notion-page-title-text {
 }
 
 .notion-quote {
-  padding: 0.2em 0.9em;
+  padding: 0.9rem 1.1rem;
   font-size: 1em;
-  line-height: 1.5rem;
+  line-height: 1.9rem;
+  border-left: 3px solid color-mix(in srgb, var(--site-accent) 45%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--site-surface-strong) 75%, transparent);
 }
 
 .notion-hr {
@@ -64,7 +68,8 @@ svg + .notion-page-title-text {
 }
 
 .notion-link {
-  @apply relative border-b-2 bg-origin-border bg-no-repeat text-blue-600 border-b-gray-200 dark:text-blue-300 dark:border-b-gray-600;
+  @apply relative border-b-2 bg-origin-border bg-no-repeat border-b-gray-200 dark:border-b-gray-600;
+  color: var(--site-accent);
   background-position: 50% 100%;
   background-size: 0 0.1rem;
   display: inline-flex;
@@ -73,7 +78,7 @@ svg + .notion-page-title-text {
 .notion-link:focus,
 .notion-link:hover {
   @apply border-transparent bg-no-repeat;
-  background-image: linear-gradient(90.68deg, #b439df 0.26%, #a28181 102.37%);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--site-accent) 85%, white), color-mix(in srgb, var(--site-accent) 45%, white));
   background-position: 0 100%;
   background-size: 100% 0.1rem;
   transition-property: background-position, background-size;
@@ -97,18 +102,21 @@ svg + .notion-page-title-text {
 }
 
 .notion-bookmark {
-  @apply border border-gray-200 dark:border-gray-600;
+  @apply border;
+  border-color: var(--site-border);
   color: inherit;
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--site-surface-strong) 80%, transparent);
 }
 .notion-bookmark .notion-bookmark-title,
 .notion-bookmark .notion-bookmark-link div {
-  @apply text-gray-900 dark:text-gray-200;
+  color: var(--site-text);
 }
 .notion-bookmark .notion-bookmark-description {
-  @apply text-gray-600 dark:text-gray-300;
+  color: var(--site-muted);
 }
 .notion-bookmark:hover {
-  @apply border-gray-400;
+  border-color: color-mix(in srgb, var(--site-accent) 35%, transparent);
 }
 
 .notion-code {
@@ -249,7 +257,7 @@ pre.notion-code {
   background-color: #2f425fd3 !important;
   background-color: #020b19d0 !important; */
   background-color: #09111E !important;  /* 代码块颜色 */
-  border-radius: 15px;   /* 代码块圆角 */
+  border-radius: 18px;   /* 代码块圆角 */
 }
 .notion-inline-code {
   /* 行内代码块 */
