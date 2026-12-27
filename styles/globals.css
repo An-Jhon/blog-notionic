@@ -86,9 +86,9 @@ summary:focus-visible {
   background: var(--site-bg);
 }
 .site-shell-home {
-  --gravity-far: #b8b7b4;
-  --gravity-mid: #747472;
-  --gravity-near: #353536;
+  --gravity-far: #d2d2d3;
+  --gravity-mid: #a1a1a3;
+  --gravity-near: #707073;
   --gravity-peak: #202022;
   overflow: clip;
   position: relative;
@@ -176,9 +176,9 @@ a[aria-current='page'] {
   }
 }
 html.dark .site-shell-home {
-  --gravity-far: #505155;
-  --gravity-mid: #999a9d;
-  --gravity-near: #dadadc;
+  --gravity-far: #393a3c;
+  --gravity-mid: #707173;
+  --gravity-near: #a4a5a8;
   --gravity-peak: #eaeaec;
 }
 @media (max-width: 420px) {
