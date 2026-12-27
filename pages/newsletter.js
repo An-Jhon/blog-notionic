@@ -1,3 +1,4 @@
+import pMap from 'p-map'
 import ArchiveJump from '@/components/ArchiveJump'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -41,13 +42,13 @@ export async function getStaticProps() {
       })
     : null
 
-  const issues = Promise.all(
-    posts
-      .filter((post) => !isJournalNote(post))
-      .map(async (post) => ({
-        ...post,
-        blockMap: await getIssueContent(post.id)
-      }))
+  const issues = pMap(
+    posts.filter((post) => !isJournalNote(post)),
+    async (post) => ({
+      ...post,
+      blockMap: await getIssueContent(post.id)
+    }),
+    { concurrency: 2 }
   )
   const [long, short, blockMap] = await Promise.all([
     issues,

@@ -29,9 +29,9 @@ export async function getStaticPaths() {
   const posts = await getAllPosts({ onlyNewsletter: false })
   return {
     paths: posts
-      .filter((row) => !BLOG.interests.includes(row.slug))
+      .filter((row) => ['friends', 'about'].includes(row.slug))
       .map((row) => `${BLOG.path}/${row.slug}`),
-    fallback: true
+    fallback: 'blocking'
   }
 }
 

@@ -2,10 +2,8 @@ import BLOG from '@/blog.config'
 import Layout from '@/layouts/layout'
 import { getAllPosts, getPostBlocks } from '@/lib/notion'
 import { useRouter } from 'next/router'
-import { requireNotionPageId } from '@/lib/notion/env'
 
-import { getAllPagesInSpace, getPageBreadcrumbs, idToUuid } from 'notion-utils'
-import { defaultMapPageUrl } from 'react-notion-x'
+import { getPageBreadcrumbs, idToUuid } from 'notion-utils'
 
 import Loading from '@/components/Loading'
 import NotFound from '@/components/NotFound'
@@ -26,41 +24,8 @@ const Post = ({ post, blockMap }) => {
 }
 
 export async function getStaticPaths() {
-  const notionPageId = requireNotionPageId()
-  const mapPageUrl = defaultMapPageUrl(notionPageId)
-
-  const pages = await getAllPagesInSpace(
-    notionPageId,
-    BLOG.notionSpacesId,
-    getPostBlocks,
-    {
-      traverseCollections: false
-    }
-  )
-
-  const subpageIds = Object.keys(pages)
-    .map((pageId) => '/s' + mapPageUrl(pageId))
-    .filter((path) => path && path !== '/s/')
-
-  // Remove post id
-  const posts = await getAllPosts({ onlyNewsletter: false })
-  const postIds = Object.values(posts)
-    .map((postId) => '/s' + mapPageUrl(postId.id))
-  const noPostsIds = subpageIds.concat(postIds).filter(v => !subpageIds.includes(v) || !postIds.includes(v))
-
-  const heros = await getAllPosts({ onlyHidden: true })
-  const heroIds = Object.values(heros)
-    .map((heroId) => '/s' + mapPageUrl(heroId.id))
-  const paths = noPostsIds.concat(heroIds).filter(v => !noPostsIds.includes(v) || !heroIds.includes(v))
-
-  return {
-    paths,
-    fallback: true
-  }
-  // return {
-  //   paths: [],
-  //   fallback: true
-  // }
+  // Avoid crawling the entire Notion workspace during every deployment.
+  return { paths: [], fallback: 'blocking' }
 }
 
 export async function getStaticProps({ params: { subpage } }) {
