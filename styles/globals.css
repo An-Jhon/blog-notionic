@@ -4,19 +4,23 @@
 @import './prism.css';
 
 html {
-  --site-bg: #f8f7f5;
-  --site-bg-soft: #f0efec;
-  --site-surface: #fefdfc;
-  --site-surface-strong: #eeedea;
+  --site-bg: #fafafa;
+  --site-bg-soft: #f2f2f2;
+  --site-surface: #fefefe;
+  --site-surface-strong: #ededed;
   --site-text: #282725;
   --site-nav: #484744;
   --site-muted: #65635f;
-  --site-border: #e2e0db;
+  --site-border: #e3e3e3;
   --site-accent: #53664e;
-  --code-comment: #64665f;
-  --code-keyword: #765936;
-  --code-function: #42636b;
-  --code-number: #885637;
+  --code-bg: #202422;
+  --code-text: #f0eee2;
+  --code-string: #e5cd97;
+  --code-selection: #434f49;
+  --code-comment: #a6b4af;
+  --code-keyword: #f2b889;
+  --code-function: #c0dba9;
+  --code-number: #f2bd91;
   --reading-pointer: #d46b32;
   --scrollbarBG: transparent;
   --thumbBG: #c9c9c3;
@@ -39,10 +43,14 @@ html.dark {
   --site-accent: #bbceae;
   --reading-pointer: #ff9755;
   --thumbBG: #606166;
-  --code-comment: #b1b2b6;
-  --code-keyword: #edc9a0;
-  --code-function: #a9d2da;
-  --code-number: #ecb999;
+  --code-bg: #191e1c;
+  --code-text: #dfe4de;
+  --code-string: #d6c299;
+  --code-selection: #3a4a41;
+  --code-comment: #a2aea9;
+  --code-keyword: #e8b389;
+  --code-function: #b1ce9e;
+  --code-number: #e8b894;
 }
 body {
   min-height: 100vh;
@@ -179,5 +187,15 @@ html.dark .site-shell-home {
   }
   .site-shell > header .site-control-button {
     padding-inline: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not(.site-shell-home) > main {
+    animation: content-enter 150ms ease-out;
+  }
+  @keyframes content-enter {
+    from { opacity: 0.75; }
+    to { opacity: 1; }
   }
 }

@@ -4,6 +4,7 @@ import FormattedDate from '@/components/Common/FormattedDate'
 import TagItem from '@/components/Common/TagItem'
 
 export default function BlogPost({ post, children }) {
+  const compact = post.format === 'Quote' || post.format === 'Thought'
   const tags = post.tags
     ?.slice(0, 3)
     .map((tag) => (
@@ -16,16 +17,24 @@ export default function BlogPost({ post, children }) {
   const title = <h3>{post.title}</h3>
   const summary = post.summary && <p>{post.summary}</p>
   return (
-    <article className='writing-row'>
+    <article
+      className={
+        children && compact ? 'writing-row journal-note' : 'writing-row'
+      }
+    >
       <div className='writing-entry'>
         {children ? (
           <>
             <div className='issue-heading'>
-              {title}
-              <div className='writing-tags'>
-                {summary}
-                {tags}
-              </div>
+              <time dateTime={new Date(post.date).toISOString()}>
+                {post.title}
+              </time>
+              {!compact && (summary || tags?.length > 0) && (
+                <div className='writing-tags'>
+                  {summary}
+                  {tags}
+                </div>
+              )}
             </div>
             <div className='reading-body'>{children}</div>
           </>

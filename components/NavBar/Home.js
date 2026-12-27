@@ -14,17 +14,20 @@ export const HomeHeader = ({ isNewsletter = false }) => {
   const links = [
     'search',
     'newsletter',
-    'music',
-    'books',
+    'interests',
+    'projects',
     'friends',
     'record',
     'about'
   ].filter((key) => BLOG.pagesShow[key] !== false)
+  const section = pathname === '/[slug]' ? query.slug : pathname.slice(1)
   const active =
     isNewsletter || pathname === '/newsletter'
       ? 'newsletter'
-      : pathname === '/[slug]' && links.includes(query.slug)
-      ? query.slug
+      : BLOG.interests.includes(section)
+      ? 'interests'
+      : links.includes(section)
+      ? section
       : ['/search', '/tag/[tag]', '/page/[page]', '/[slug]'].includes(pathname)
       ? 'search'
       : null

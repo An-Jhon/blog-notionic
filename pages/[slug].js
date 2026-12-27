@@ -1,3 +1,4 @@
+import About from '@/components/Hero/About'
 import Section from '@/layouts/section'
 import { loadPageCollections } from '@/lib/notion/loadPageCollections'
 import Layout from '@/layouts/layout'
@@ -15,6 +16,7 @@ const Post = ({ post, blockMap, galleries }) => {
   if (!post) {
     return <NotFound statusCode={404} />
   }
+  if (post.slug === 'about') return <About />
   if (post.type?.[0] === 'Page') {
     return <Section galleries={galleries} post={post} blockMap={blockMap} />
   }
@@ -26,12 +28,33 @@ const Post = ({ post, blockMap, galleries }) => {
 export async function getStaticPaths() {
   const posts = await getAllPosts({ onlyNewsletter: false })
   return {
-    paths: posts.map((row) => `${BLOG.path}/${row.slug}`),
+    paths: posts
+      .filter((row) => !BLOG.interests.includes(row.slug))
+      .map((row) => `${BLOG.path}/${row.slug}`),
     fallback: true
   }
 }
 
-export async function getStaticProps({ params: { slug } }) {
+export async function getStaticProps({
+  params: { slug },
+  locale,
+  defaultLocale
+}) {
+  if (BLOG.interests.includes(slug)) {
+    const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
+    return {
+      redirect: {
+        destination: `${prefix}/interests?tab=${slug}`,
+        permanent: false
+      }
+    }
+  }
+  if (slug === 'record') {
+    const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
+    return {
+      redirect: { destination: `${prefix}/newsletter`, permanent: false }
+    }
+  }
   const posts = await getAllPosts({ onlyNewsletter: false })
   const post = posts.find((t) => t.slug === slug)
 
@@ -45,6 +68,8 @@ export async function getStaticProps({ params: { slug } }) {
     }
   }
 
+  if (slug === 'about') return { props: { post }, revalidate: 60 }
+
   let blockMap
   try {
     blockMap = await getPostBlocks(post.id)
@@ -57,9 +82,8 @@ export async function getStaticProps({ params: { slug } }) {
       }
     }
   }
-  const galleries = ['books', 'friends'].includes(slug)
-    ? await loadPageCollections(blockMap, post)
-    : null
+  const galleries =
+    slug === 'friends' ? await loadPageCollections(blockMap, post) : null
   return { props: { post, blockMap, galleries }, revalidate: 1 }
 }
 

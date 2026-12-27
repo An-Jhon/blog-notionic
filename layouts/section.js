@@ -3,9 +3,15 @@ import Container from '@/components/Container'
 import NotionRenderer from '@/components/Post/NotionRenderer'
 import useSiteText from '@/lib/use-site-text'
 
-export default function Section({ post, blockMap, galleries }) {
+export default function Section({
+  post,
+  blockMap,
+  galleries,
+  title,
+  children
+}) {
   const t = useSiteText()
-  const title = t[post.slug] || post.title
+  const heading = title || t[post.slug] || post.title
   const books = post.slug === 'books'
   function Gallery({ block }) {
     const gallery = galleries[block.id]
@@ -14,7 +20,7 @@ export default function Section({ post, blockMap, galleries }) {
       <section className='section-gallery'>
         {!books && <h2>{gallery.title}</h2>}
         <div className='section-items'>
-          {gallery.items.map((item) => (
+          {gallery.items.map((item, index) => (
             <a
               key={item.id}
               href={item.href}
@@ -31,7 +37,7 @@ export default function Section({ post, blockMap, galleries }) {
                     unoptimized
                     width={books ? 64 : 40}
                     height={books ? 96 : 40}
-                    loading='lazy'
+                    loading={books && index < 6 ? 'eager' : 'lazy'}
                     src={item.image}
                     alt=''
                     onError={(event) => {
@@ -52,13 +58,15 @@ export default function Section({ post, blockMap, galleries }) {
     )
   }
   return (
-    <Container title={title} description={post.summary}>
+    <Container title={heading} description={post.summary}>
       <section className='archive-page section-page'>
         <div className='archive-heading'>
-          <h1>{title}</h1>
+          <h1>{heading}</h1>
         </div>
+        {children}
         <div className='reading-body'>
           <NotionRenderer
+            key={post.id}
             collectionComponent={galleries ? Gallery : undefined}
             blockMap={blockMap}
             frontMatter={post}

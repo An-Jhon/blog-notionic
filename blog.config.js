@@ -15,15 +15,16 @@ const BLOG = {
   since: 2021, // If leave this empty, current year will be used.
   postsPerPage: 10,
   sortByDate: true,
+  interests: ['music', 'books'],
   pagesShow: {
     newsletter: true,
     notes: false,
-    projects: false,
+    projects: true,
     contact: false,
     books: true,
     friends: true,
     music: true,
-    record: true,
+    record: false,
   },
   showWeChatPay: false,
   previewImagesEnabled: false,

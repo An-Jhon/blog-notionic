@@ -1,3 +1,4 @@
+import ArchiveJump from '@/components/ArchiveJump'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -62,10 +63,14 @@ export default function SearchLayout({ posts = [], currentTag }) {
     delete params.view
     if (!selected) delete params.category
     if (page === 1) delete params.page
-    router.replace({ pathname: router.pathname, query: params }, undefined, {
-      shallow: true,
-      scroll: false
-    })
+    return router.replace(
+      { pathname: router.pathname, query: params },
+      undefined,
+      {
+        shallow: true,
+        scroll: false
+      }
+    )
   }
   const changePage = (next) => {
     updateResults(next)
@@ -136,6 +141,19 @@ export default function SearchLayout({ posts = [], currentTag }) {
           >
             <span aria-hidden='true'>#</span> {t.tags}
           </Link>
+          {!showTags && (
+            <ArchiveJump
+              label={t.jumpMonth}
+              targets={pages.flatMap((groups, index) =>
+                groups.map(({ month, entries }) => ({
+                  id: `month-${entries[0].id}`,
+                  text: month,
+                  page: index + 1
+                }))
+              )}
+              onPage={(page) => page !== currentPage && updateResults(page)}
+            />
+          )}
         </div>
         {showTags ? (
           <nav className='archive-cloud' aria-label={t.tags}>
@@ -169,7 +187,11 @@ export default function SearchLayout({ posts = [], currentTag }) {
               </p>
             ) : null}
             {pages[currentPage - 1].map(({ month, entries }) => (
-              <section key={month} className='archive-month'>
+              <section
+                key={month}
+                id={`month-${entries[0].id}`}
+                className='archive-month'
+              >
                 <h2>{month}</h2>
                 {entries.map((post) => (
                   <BlogPost key={post.id} post={post} />

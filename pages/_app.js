@@ -33,6 +33,7 @@ if (typeof window !== 'undefined') {
 
 const MyApp = ({ Component, pageProps }) => {
   const router = useRouter()
+  const fillHeight = ['/interests', '/projects'].includes(router.pathname)
 
   useEffect(() => {
     const handleRouteChange = (url) => {
@@ -60,7 +61,7 @@ const MyApp = ({ Component, pageProps }) => {
       enableColorScheme={false}
       enableSystem={false}
     >
-      <div className={`site-shell min-h-screen${router.pathname === '/' ? ' site-shell-home' : ''}`}>
+      <div className={`site-shell min-h-screen${fillHeight ? ' flex flex-col' : ''}${router.pathname === '/' ? ' site-shell-home' : ''}`}>
         {BLOG.analytics && BLOG.analytics.provider === 'ackee' && (
           <Ackee
             ackeeServerUrl={BLOG.analytics.ackeeConfig.dataAckeeServer}
